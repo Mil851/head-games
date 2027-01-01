@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Онлайн крестики-нолики</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:#e8f1fb;color:#1a2b4a;min-height:100vh;padding:16px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:20px;margin-bottom:12px;color:#2563eb}
+.card{background:#fff;border-radius:20px;padding:16px;width:100%;max-width:360px;box-shadow:0 6px 20px rgba(37,99,235,.12)}
+.board{display:grid;grid-template-columns:repeat(3,90px);gap:8px;justify-content:center;margin:10px 0}
+.cell{width:90px;height:90px;border-radius:16px;background:#eef5ff;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;cursor:pointer;color:#2563eb}
+.cell.o{color:#ef4444}
+.status{text-align:center;font-weight:700;margin-top:8px;color:#2563eb;min-height:22px}
+button{width:100%;padding:12px;border-radius:12px;border:none;background:#2563eb;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>⭕ Онлайн крестики-нолики</h1>
+<div class="card">
+  <div class="status" id="status">Подключение...</div>
+  <div class="board" id="board"></div>
+  <button id="resetBtn" style="display:none" onclick="resetMatch()">Новый матч</button>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://lajqvjzzquuutbhullfa.supabase.co',
+  'sb_publishable_4NUauFzS_MdrRDr3q8pGxA_04hE_E_t'
+);
+
+const myId = Math.random().toString(36).slice(2);
+let matchId = null, mySymbol = null, channel = null, board = Array(9).fill(''), turn = 'X', winner = null;
+
+const boardEl = document.getElementById('board');
+const statusEl = document.getElementById('status');
+
+async function findOrCreateMatch() {
+  statusEl.textContent = 'Ищем соперника...';
+  const { data, error } = await supabase.from('games').select('*').is('o_player', null).neq('x_player', myId).limit(1);
+  if (error) { statusEl.textContent = 'Ошибка: ' + error.message; return; }
+
+  if (data && data.length) {
+    const g = data[0];
+    matchId = g.id;
+    mySymbol = 'O';
+    await supabase.from('games').update({ o_player: myId }).eq('id', matchId);
+    subscribeMatch();
+  } else {
+    const { data: created, error: err } = await supabase.from('games').insert({ x_player: myId }).select().single();
+    if (err) { statusEl.textContent = 'Ошибка: ' + err.message; return; }
+    matchId = created.id;
+    mySymbol = 'X';
+    subscribeMatch();
+  }
+}
+
+function subscribeMatch() {
+  if (channel) supabase.removeChannel(channel);
+  channel = supabase.channel('game-' + matchId)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'games', filter: `id=eq.${matchId}` }, payload => {
+      if (payload.new) updateUI(payload.new);
+    })
+    .subscribe();
+  supabase.from('games').select('*').eq('id', matchId).single().then(({ data }) => {
+    if (data) updateUI(data);
+  });
+}
+
+function updateUI(g) {
+  board = g.board || Array(9).fill('');
+  turn = g.turn || 'X';
+  winner = g.winner;
+  if (!g.o_player) {
+    statusEl.textContent = 'Ждём второго игрока...';
+  } else if (winner) {
+    statusEl.textContent = winner === 'draw' ? 'Ничья!' : (winner === mySymbol ? 'Ты победил! 🎉' : 'Соперник победил');
+    document.getElementById('resetBtn').style.display = 'block';
+  } else {
+    statusEl.textContent = turn === mySymbol ? 'Твой ход (' + mySymbol + ')' : 'Ход соперника...';
+  }
+  boardEl.innerHTML = board.map((v, i) => 
+    `<div class="cell ${v==='O'?'o':''}" data-i="${i}">${v}</div>`
+  ).join('');
+  boardEl.querySelectorAll('.cell').forEach(c => c.onclick = () => makeMove(+c.dataset.i));
+}
+
+async function makeMove(i) {
+  if (winner || board[i] || turn !== mySymbol) return;
+  board[i] = mySymbol;
+  const w = checkWin(board);
+  const nextTurn = mySymbol === 'X' ? 'O' : 'X';
+  const { error } = await supabase.from('games').update({
+    board, turn: nextTurn, winner: w, updated_at: new Date().toISOString()
+  }).eq('id', matchId);
+  if (error) statusEl.textContent = 'Ошибка хода: ' + error.message;
+}
+
+function checkWin(b) {
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (const l of lines) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return b[l[0]];
+  if (b.every(v => v)) return 'draw';
+  return null;
+}
+
+async function resetMatch() {
+  if (!matchId) return;
+  await supabase.from('games').update({ board: Array(9).fill(''), turn: 'X', winner: null }).eq('id', matchId);
+  document.getElementById('resetBtn').style.display = 'none';
+}
+
+findOrCreateMatch();
+</script>
+</body>
+</html>
