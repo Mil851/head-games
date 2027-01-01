@@ -1,305 +1,110 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>HEAD GAMES</title>
-<style>
-:root{
-  --bg:#070b14;--card:#131a2b;--card2:#0f1422;
-  --cyan:#00f5d4;--pink:#ff2a85;--purple:#9b5de5;--gold:#fee440;
-  --text:#f1f5f9;--muted:#8b9bb4;--line:rgba(255,255,255,.08);
-}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-body{
-  background:radial-gradient(circle at 20% 0%,#1a1040,#070b14 60%);
-  color:var(--text);min-height:100vh;padding-bottom:78px;overflow-x:hidden;
-}
-header{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:12px 16px;background:rgba(19,26,43,.85);backdrop-filter:blur(12px);
-  border-bottom:1px solid rgba(0,245,212,.18);position:sticky;top:0;z-index:30;
-}
-.logo{
-  font-weight:900;font-size:17px;letter-spacing:1.5px;
-  background:linear-gradient(90deg,var(--cyan),var(--pink));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-}
-.coins{
-  background:#1d253b;padding:5px 12px;border-radius:20px;
-  border:1px solid var(--cyan);font-weight:800;font-size:13px;color:var(--cyan);
-  box-shadow:0 0 12px rgba(0,245,212,.2);
-}
-.screen{display:none;padding:14px;animation:slideIn .28s cubic-bezier(.2,.8,.2,1)}
-.screen.active{display:block}
-@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-h2{font-size:18px;margin-bottom:12px;font-weight:800}
-/* Главная сетка */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{
-  background:var(--card);border-radius:16px;padding:12px;text-align:center;
-  border:1px solid var(--line);transition:transform .15s,box-shadow .15s;
-  animation:popIn .35s cubic-bezier(.2,.8,.2,1) both;
-}
-@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-.card:active{transform:scale(.96);box-shadow:0 0 18px rgba(0,245,212,.25)}
-.ic{font-size:30px;margin-bottom:6px}
-.tt{font-weight:800;font-size:13px;margin-bottom:3px}
-.ds{font-size:11px;color:var(--muted);margin-bottom:8px;min-height:26px}
-.btn{
-  background:linear-gradient(90deg,var(--cyan),#00bbf9);color:#050811;border:none;
-  padding:8px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;width:100%;
-  transition:transform .12s;
-}
-.btn:active{transform:scale(.97)}
-.btn.pink{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
-.ghost{background:#232d47;color:#fff;padding:8px 14px;border-radius:10px;border:none;font-weight:700;font-size:12px}
-/* Игровая арена */
-.game-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.score{font-weight:800;color:var(--gold);font-size:14px}
-.arena{
-  width:100%;height:380px;background:var(--card2);border-radius:18px;
-  border:2px solid var(--purple);position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;flex-direction:column;
-}
-.orb{position:absolute;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
-.orb.good{background:radial-gradient(circle,#00f5d4,#0077b6);box-shadow:0 0 16px var(--cyan)}
-.orb.bad{background:radial-gradient(circle,#ff2a85,#800f2f);box-shadow:0 0 16px var(--pink)}
-.pad-grid{display:grid;grid-template-columns:repeat(2,100px);gap:14px}
-.pad{width:100px;height:100px;border-radius:16px;background:#1b243b;border:2px solid #2e3b5e;transition:.15s}
-.pad.l0{background:#00f5d4;box-shadow:0 0 22px #00f5d4}
-.pad.l1{background:#ff2a85;box-shadow:0 0 22px #ff2a85}
-.pad.l2{background:#fee440;box-shadow:0 0 22px #fee440}
-.pad.l3{background:#9b5de5;box-shadow:0 0 22px #9b5de5}
-canvas{display:block;width:100%;height:100%}
-.shift-grid{display:grid;grid-template-columns:repeat(3,74px);gap:8px}
-.shift-tile{width:74px;height:74px;border-radius:12px;background:#1b243b;border:1px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:var(--cyan)}
-.shift-tile.empty{background:#0b0e17;border-color:#232d47;color:transparent}
-.mem-grid{display:grid;grid-template-columns:repeat(4,68px);gap:8px}
-.mem-tile{width:68px;height:68px;border-radius:12px;background:#1b243b;border:1px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;transition:.2s}
-.mem-tile.flip{background:#0f1422;color:transparent}
-.mem-tile.matched{background:#123a2e;border-color:var(--cyan)}
-.mine-grid{display:grid;grid-template-columns:repeat(4,72px);gap:8px}
-.mine-cell{width:72px;height:72px;border-radius:10px;background:#1b243b;border:1px solid #2e3b5e;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;cursor:pointer}
-.mine-cell.open{background:#0f1422;border-color:var(--cyan);color:var(--cyan)}
-.mine-cell.bomb{background:#3a0f1e;border-color:var(--pink)}
-.n2048{display:grid;grid-template-columns:repeat(4,72px);gap:8px;background:#0f1422;padding:8px;border-radius:14px}
-.n2048 .cell{width:72px;height:72px;border-radius:10px;background:#1b243b;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:var(--cyan)}
-/* Магазин */
-.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.shop-item{background:var(--card);border-radius:14px;padding:12px;text-align:center;border:1px solid var(--line)}
-.shop-emoji{font-size:36px;margin-bottom:6px}
-.shop-name{font-weight:700;font-size:13px;margin-bottom:6px}
-.btn-buy{width:100%;padding:7px;border-radius:9px;border:none;font-weight:800;background:var(--gold);color:#000;font-size:12px}
-.btn-buy.owned{background:#232d47;color:var(--cyan)}
-/* Профиль */
-.profile-box{background:var(--card);border-radius:18px;padding:22px;text-align:center;border:1px solid var(--cyan)}
-.profile-avatar{font-size:60px;margin-bottom:8px}
-.promo{display:flex;gap:8px;margin-top:14px}
-.promo input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--purple);background:#0f1422;color:#fff;font-size:13px}
-/* Турниры */
-.tour-card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--gold)}
-.tour-title{font-weight:800;font-size:15px;margin-bottom:6px}
-.tour-desc{font-size:12px;color:var(--muted);margin-bottom:8px}
-.tour-status{display:inline-block;background:#ff2a85;color:#fff;font-size:11px;padding:3px 8px;border-radius:8px;font-weight:700}
-/* Нижняя навигация */
-nav{
-  position:fixed;bottom:0;left:0;right:0;background:#111625;
-  border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-around;
-  padding:8px 0;z-index:40;
-}
-.nav-btn{
-  background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;
-  display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s,transform .2s;
-}
-.nav-btn.active{color:var(--cyan);transform:translateY(-2px)}
-.nav-icon{font-size:19px}
-.msg{text-align:center;padding:10px}
-.msg h3{margin-bottom:8px}
-.msg p{margin:6px 0;color:var(--muted)}
-.msg .btn{margin-top:12px}
-</style>
-</head>
-<body>
-<header>
-  <div class="logo">⚡ HEAD GAMES</div>
-  <div class="coins">🪙 <span id="coins">0</span></div>
-</header>
-
-<div id="screen-games" class="screen active">
-  <h2>Игры</h2>
-  <div class="grid" id="games-grid"></div>
-</div>
-
-<div id="screen-arena" class="screen">
-  <div class="game-head">
-    <button class="ghost" onclick="exitGame()">← Назад</button>
-    <div id="score" class="score">Очки: 0</div>
-  </div>
-  <div id="arena" class="arena"></div>
-</div>
-
-<div id="screen-tour" class="screen">
-  <h2>Турниры</h2>
-  <div class="tour-card">
-    <div class="tour-title">Турнир по крестикам-ноликам</div>
-    <div class="tour-desc">Идёт сейчас • 668 играют</div>
-    <div class="tour-status">● LIVE</div>
-  </div>
-  <div class="tour-card">
-    <div class="tour-title">Турнир по змейке</div>
-    <div class="tour-desc">Начнётся через 2 часа</div>
-  </div>
-</div>
-
-<div id="screen-chat" class="screen">
-  <h2>Чаты</h2>
-  <div class="tour-card">
-    <div class="tour-title">Общий чат</div>
-    <div class="tour-desc">Скоро здесь можно будет общаться (нужен сервер)</div>
-  </div>
-</div>
-
-<div id="screen-shop" class="screen">
-  <h2>Магазин</h2>
-  <div class="shop-grid" id="shop-list"></div>
-</div>
-
-<div id="screen-profile" class="screen">
-  <h2>Профиль</h2>
-  <div class="profile-box">
-    <div class="profile-avatar" id="cur-avatar">🤖</div>
-    <div style="font-size:18px;font-weight:800">Кибер-Новичок</div>
-    <div style="color:var(--muted);font-size:12px;margin-bottom:12px">Прогресс сохраняется в браузере</div>
-    <div style="font-weight:700;color:var(--cyan)">Монет: 🪙 <span id="prof-coins">0</span></div>
-    <div class="promo">
-      <input id="promo-input" placeholder="Промокод...">
-      <button class="btn" style="width:auto;padding:10px 14px" onclick="applyPromo()">OK</button>
-    </div>
-  </div>
-</div>
-
-<nav>
-  <button class="nav-btn active" onclick="switchTab('games',this)"><span class="nav-icon">🎮</span>Игры</button>
-  <button class="nav-btn" onclick="switchTab('tour',this)"><span class="nav-icon">🏆</span>Турниры</button>
-  <button class="nav-btn" onclick="switchTab('chat',this)"><span class="nav-icon">💬</span>Чаты</button>
-  <button class="nav-btn" onclick="switchTab('shop',this)"><span class="nav-icon">🛒</span>Магазин</button>
-  <button class="nav-btn" onclick="switchTab('profile',this)"><span class="nav-icon">👤</span>Я</button>
-</nav>
-
 <script>
-// Состояние
-let state=JSON.parse(localStorage.getItem('hgState'))||{coins:50,avatar:'🤖',owned:['🤖'],promos:[]};
-const shopItems=[
-  {e:'🤖',n:'Дроид',p:0},{e:'🦊',n:'Кибер-Лис',p:60},{e:'👾',n:'Глитч',p:120},
-  {e:'🥷',n:'Ниндзя',p:200},{e:'🐉',n:'Дракон',p:350},{e:'👑',n:'Король',p:500}
-];
+try{
+// безопасное хранилище: если localStorage запрещён — работаем в памяти
+const STORE=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}}})();
+const ADMIN_LOGIN='administration',ADMIN_PASS='2015kamil';
+const SHOP=[{e:'🤖',n:'Дроид',p:0},{e:'🦊',n:'Кибер-Лис',p:60},{e:'👾',n:'Глитч',p:120},{e:'🥷',n:'Ниндзя',p:200},{e:'🐉',n:'Дракон',p:350},{e:'👑',n:'Король',p:500}];
 const GAMES=[
-  {t:'Неоновый Перехват',i:'⚡',d:'Лови сферы, не трогай вирусы',id:'catch'},
-  {t:'Взлом Сейфа',i:'🔐',d:'Запомни и повтори код',id:'safe'},
-  {t:'Прыжок по Орбитам',i:'🪐',d:'Тапай в нужный момент',id:'orbit'},
-  {t:'Клик-Тир',i:'🎯',d:'Успей кликнуть по цели',id:'aim'},
-  {t:'Пазл-Сдвиг',i:'🧩',d:'Собери числа по порядку',id:'shift'},
-  {t:'Неон-Змейка',i:'🐍',d:'Собирай кристаллы, не врезайся',id:'snake'},
-  {t:'Сапёр Мини',i:'💣',d:'Открой все безопасные клетки',id:'mine'},
-  {t:'Угадай Число',i:'🎲',d:'Найди число от 1 до 100',id:'guess'},
-  {t:'Бегун',i:'🏃',d:'Прыгай через препятствия',id:'runner'},
-  {t:'Найди Пару',i:'🃏',d:'Открывай одинаковые карты',id:'mem'},
-  {t:'2048 Мини',i:'🔢',d:'Сливай числа, собери 2048',id:'g2048'},
-  {t:'Космо-Уворот',i:'🛸',d:'Уворачивайся от метеоров',id:'dodge'}
+{t:'Неоновый Перехват',i:'⚡',d:'Лови сферы, не трогай вирусы',id:'catch'},
+{t:'Взлом Сейфа',i:'🔐',d:'Запомни и повтори код',id:'safe'},
+{t:'Прыжок по Орбитам',i:'🪐',d:'Тапай в нужный момент',id:'orbit'},
+{t:'Клик-Тир',i:'🎯',d:'Успей кликнуть по цели',id:'aim'},
+{t:'Пазл-Сдвиг',i:'🧩',d:'Собери числа по порядку',id:'shift'},
+{t:'Неон-Змейка',i:'🐍',d:'Собирай кристаллы, не врезайся',id:'snake'},
+{t:'Сапёр Мини',i:'💣',d:'Открой все безопасные клетки',id:'mine'},
+{t:'Угадай Число',i:'🎲',d:'Найди число от 1 до 100',id:'guess'},
+{t:'Бегун',i:'🏃',d:'Прыгай через препятствия',id:'runner'},
+{t:'Найди Пару',i:'🃏',d:'Открывай одинаковые карты',id:'mem'},
+{t:'2048 Мини',i:'🔢',d:'Сливай числа, собери 2048',id:'g2048'},
+{t:'Космо-Уворот',i:'🛸',d:'Уворачивайся от метеоров',id:'dodge'},
+{t:'Флэппи-Птица',i:'🐦',d:'Прыгай через трубы',id:'flappy'},
+{t:'Арканоид',i:'🧱',d:'Разбивай кирпичи мячом',id:'breakout'},
+{t:'Понг',i:'🏓',d:'Отбивай мяч ракеткой',id:'pong'},
+{t:'Астероиды',i:'☄️',d:'Стреляй по астероидам',id:'asteroids'},
+{t:'Крестики-Нолики',i:'⭕',d:'Против компьютера',id:'ttt'},
+{t:'Пятнашки 15',i:'🔀',d:'Собери 1-15',id:'puzzle15'},
+{t:'Судоку Мини',i:'🧮',d:'Заполни поле 4x4',id:'sudoku'},
+{t:'Реакция',i:'⚡',d:'Нажми, когда станет зелёным',id:'reaction'},
+{t:'Симон',i:'🎵',d:'Повтори последовательность',id:'simon'},
+{t:'Виселица',i:'🪢',d:'Угадай слово по буквам',id:'hangman'},
+{t:'Математика',i:'➗',d:'Реши примеры на время',id:'math'},
+{t:'Кликер',i:'👆',d:'Кликай и прокачивай',id:'clicker'},
+{t:'Таймер',i:'⏱️',d:'Останови таймер точно',id:'timer'},
+{t:'Ним',i:'🪨',d:'Бери камни, кто последний',id:'nim'},
+{t:'Быстрый Счёт',i:'🔢',d:'Считай примеры за 10с',id:'fastmath'},
+{t:'Лабиринт',i:'🌀',d:'Найди выход',id:'maze'},
+{t:'Цвет-Слово',i:'🎨',d:'Выбери цвет, а не слово',id:'stroop'},
+{t:'Падающие Звёзды',i:'⭐',d:'Лови звёзды',id:'stars'},
+{t:'Змейка Наоборот',i:'🔄',d:'Управляй хвостом',id:'reversesnake'},
+{t:'Быстрый Тап',i:'👊',d:'Тапай как можно чаще',id:'tapspeed'}
 ];
+let S=JSON.parse(STORE.getItem('hgState'))||{coins:50,avatar:'🤖',owned:['🤖'],promos:[],customGames:[],ranks:{},loggedIn:null};
+if(!S.ranks)S.ranks={};if(!S.customGames)S.customGames=[];if(!S.promos)S.promos=[];if(!S.owned)S.owned=['🤖'];
 let timers=[],raf=null;
-function save(){
-  localStorage.setItem('hgState',JSON.stringify(state));
-  document.getElementById('coins').textContent=state.coins;
-  document.getElementById('prof-coins').textContent=state.coins;
-  document.getElementById('cur-avatar').textContent=state.avatar;
+function save(){STORE.setItem('hgState',JSON.stringify(S));document.getElementById('coins').textContent=S.coins;document.getElementById('prof-coins').textContent=S.coins;document.getElementById('cur-avatar').textContent=S.avatar}
+function addCoins(n){S.coins+=n;save()}
+function clearAll(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];if(raf)cancelAnimationFrame(raf);raf=null}
+function playSound(type){try{if(!window._ac)window._ac=new(window.AudioContext||window.webkitAudioContext)();const o=window._ac.createOscillator(),g=window._ac.createGain();o.connect(g);g.connect(window._ac.destination);const f={tap:600,win:880,fail:200,coin:1200}[type]||600;o.frequency.value=f;g.gain.value=type==='fail'?.08:.06;o.start();o.stop(window._ac.currentTime+(type==='fail'?.2:.1))}catch(e){}}
+function renderGames(){const g=document.getElementById('games-grid');if(!g)return;g.innerHTML=GAMES.map(x=>`<div class="card"><div class="ic">${x.i}</div><div class="tt">${x.t}</div><div class="ds">${x.d}</div><button type="button" class="btn" onclick="openGame('${x.id}')">Играть</button></div>`).join('')}
+function renderShop(){const l=document.getElementById('shop-list');if(!l)return;l.innerHTML=SHOP.map(it=>{const owned=S.owned.includes(it.e),eq=S.avatar===it.e;return `<div class="shop-item"><div class="shop-emoji">${it.e}</div><div class="shop-name">${it.n}</div><button type="button" class="btn-buy ${owned?'owned':''}" onclick="buy('${it.e}',${it.p})">${eq?'Выбран':owned?'Надеть':'🪙 '+it.p}</button></div>`}).join('')}
+function buy(e,p){if(S.owned.includes(e))S.avatar=e;else if(S.coins>=p){S.coins-=p;S.owned.push(e);S.avatar=e}else{alert('Не хватает монет!');return}save();renderShop();playSound('win')}
+function applyPromo(){const v=document.getElementById('promo-input').value.trim().toUpperCase();if(v==='HEAD2027'&&!S.promos.includes(v)){S.promos.push(v);S.coins+=150;save();alert('Промокод принят! +150 🪙');playSound('win')}else if(S.promos.includes(v))alert('Уже использован');else alert('Неверный промокод')}
+function switchTab(t,btn){exitGame(true);document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const el=document.getElementById('screen-'+t);if(el)el.classList.add('active');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(t==='shop')renderShop();if(t==='beta')renderBeta();playSound('tap')}
+function exitGame(silent){clearAll();if(!silent){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-games').classList.add('active')}}
+function renderBeta(){const g=document.getElementById('beta-grid');if(!g)return;const rank=S.ranks[S.loggedIn]||null;if(rank!=='admin'&&rank!=='tester'){g.innerHTML='<div class="tour-card" style="grid-column:1/-1"><div class="tour-title">Доступ ограничен</div><div class="tour-desc">Бета-тест доступен тестировщикам и администратору.</div></div>';return}const list=S.customGames.filter(x=>x.status==='beta');if(!list.length){g.innerHTML='<div class="tour-card" style="grid-column:1/-1"><div class="tour-title">Пока пусто</div><div class="tour-desc">Администратор ещё не создал бета-игры.</div></div>';return}g.innerHTML=list.map(x=>`<div class="card"><div class="ic">${x.emoji||'🧪'}</div><div class="tt">${x.title}</div><div class="ds">${x.desc||''}</div><button type="button" class="btn" onclick="openCustom('${x.id}')">Играть</button></div>`).join('')}
+function endMsg(a,title,sub,reward,id){playSound('win');a.innerHTML=`<div class="msg"><h3>${title}</h3><p>${sub}</p><p style="color:var(--cyan);font-weight:800">Награда: +${reward} 🪙</p><button type="button" class="btn" onclick="openGame('${id}')">Ещё раз</button></div>`}
+function openGame(id){clearAll();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-arena').classList.add('active');const a=document.getElementById('arena');a.innerHTML='';document.getElementById('score').textContent='Очки: 0';const m={catch:gCatch,safe:gSafe,orbit:gOrbit,aim:gAim,shift:gShift,snake:gSnake,mine:gMine,guess:gGuess,runner:gRunner,mem:gMem,g2048:g2048,dodge:gDodge,flappy:gFlappy,breakout:gBreakout,pong:gPong,asteroids:gAsteroids,ttt:gTTT,puzzle15:gPuzzle15,sudoku:gSudoku,reaction:gReaction,simon:gSimon,hangman:gHangman,math:gMath,clicker:gClicker,timer:gTimer,nim:gNim,fastmath:gFastMath,maze:gMaze,stroop:gStroop,stars:gStars,reversesnake:gRevSnake,tapspeed:gTapSpeed};try{m[id](a)}catch(e){a.innerHTML='<div class="msg"><h3>Ошибка</h3><p>'+e.message+'</p></div>'}playSound('tap')}
+function openCustom(id){const g=S.customGames.find(x=>x.id===id);if(!g){alert('Игра не найдена');return}clearAll();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-arena').classList.add('active');const a=document.getElementById('arena');a.innerHTML='';try{const fn=new Function('arena','addCoins','playSound','endMsg','timers','document','window','return ('+g.code+')');const res=fn(a,addCoins,playSound,endMsg,timers,document,window);if(typeof res==='function')res(a)}catch(e){a.innerHTML='<div class="msg"><h3>Ошибка кода игры</h3><p>'+e.message+'</p></div>'}}
+// ===== ИГРЫ =====
+function gCatch(a){let s=0,t=20;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 20с';timers.push(setInterval(()=>{t--;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;if(t<=0){clearAll();const r=Math.max(5,s*2);addCoins(r);endMsg(a,'Время вышло!',`Счёт: ${s}`,r,'catch')}},1000));timers.push(setInterval(()=>{const o=document.createElement('div');const bad=Math.random()<.3;o.className='orb '+(bad?'bad':'good');o.textContent=bad?'👾':'⚡';o.style.left=Math.random()*(a.clientWidth-55)+'px';o.style.top=Math.random()*(a.clientHeight-55)+'px';o.onclick=()=>{s=bad?Math.max(0,s-2):s+1;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;playSound(bad?'fail':'win');o.remove()};a.appendChild(o);setTimeout(()=>o.remove(),1100)},550))}
+function gSafe(a){let seq=[],step=0,lvl=1,locked=true;const sc=document.getElementById('score');sc.textContent='Уровень: 1';a.innerHTML=`<div id="sst" style="margin-bottom:14px;font-weight:700;color:var(--cyan)">Смотри на код...</div><div class="pad-grid"><div class="pad" data-i="0"></div><div class="pad" data-i="1"></div><div class="pad" data-i="2"></div><div class="pad" data-i="3"></div></div>`;const pads=a.querySelectorAll('.pad'),st=document.getElementById('sst');const fl=id=>{pads[id].classList.add('l'+id);setTimeout(()=>pads[id].classList.remove('l'+id),350)};const next=()=>{locked=true;step=0;st.textContent='Запоминай...';seq.push(Math.floor(Math.random()*4));seq.forEach((id,i)=>{timers.push(setTimeout(()=>{fl(id);playSound('tap');if(i===seq.length-1)setTimeout(()=>{locked=false;st.textContent='Повтори!'},400)},(i+1)*650))})};pads.forEach(p=>p.onclick=()=>{if(locked)return;const id=+p.dataset.i;fl(id);playSound('tap');if(id===seq[step]){step++;if(step===seq.length){const r=lvl*5;addCoins(r);lvl++;sc.textContent=`Уровень: ${lvl} (+${r} 🪙)`;setTimeout(next,700)}}else{locked=true;const r=Math.max(0,(lvl-1)*5);endMsg(a,'Тревога! Неверный код',`Пройдено уровней: ${lvl-1}`,r,'safe')}});next()}
+function gOrbit(a){const sc=document.getElementById('score');let s=0;sc.textContent='Орбит: 0';const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let cx=c.width/2,cy=c.height/2,ang=0,rad=55,tgt=115,jump=false,br=55;c.onclick=()=>{if(!jump)jump=true};const loop=()=>{x.clearRect(0,0,c.width,c.height);x.strokeStyle='rgba(0,245,212,.35)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,rad,0,6.28);x.stroke();x.strokeStyle='rgba(255,42,133,.6)';x.setLineDash([8,6]);x.beginPath();x.arc(cx,cy,tgt,0,6.28);x.stroke();x.setLineDash([]);ang+=.045;if(jump){br+=6;if(Math.abs(br-tgt)<7){jump=false;s++;addCoins(3);sc.textContent=`Орбит: ${s} (+3 🪙)`;br=55;tgt=95+Math.random()*55}else if(br>tgt+20){clearAll();endMsg(a,'Улетел в космос!',`Орбит: ${s}`,s*3,'orbit');return}}const bx=cx+Math.cos(ang)*br,by=cy+Math.sin(ang)*br;x.fillStyle='#00f5d4';x.beginPath();x.arc(bx,by,10,0,6.28);x.fill();x.fillStyle='#8b9bb4';x.font='12px sans-serif';x.textAlign='center';x.fillText('Тапни — прыжок на розовую орбиту',cx,c.height-14);raf=requestAnimationFrame(loop)};loop()}
+function gAim(a){let s=0,t=15;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 15с';timers.push(setInterval(()=>{t--;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;if(t<=0){clearAll();const r=s*3;addCoins(r);endMsg(a,'Время вышло!',`Попаданий: ${s}`,r,'aim')}},1000));timers.push(setInterval(()=>{const o=document.createElement('div');o.className='orb good';o.textContent='🎯';o.style.width='44px';o.style.height='44px';o.style.left=Math.random()*(a.clientWidth-48)+'px';o.style.top=Math.random()*(a.clientHeight-48)+'px';o.onclick=()=>{s++;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;playSound('win');o.remove()};a.appendChild(o);setTimeout(()=>o.remove(),900)},450))}
+function gShift(a){let arr=[1,2,3,4,5,6,7,8,0];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}const sc=document.getElementById('score');sc.textContent='Собери 1-8';const render=()=>{a.innerHTML='<div class="shift-grid" style="display:grid;grid-template-columns:repeat(3,74px);gap:8px">'+arr.map((v,i)=>`<div class="shift-tile ${v?'':'empty'}" data-i="${i}">${v||''}</div>`).join('')+'</div>';a.querySelectorAll('.shift-tile').forEach(t=>t.onclick=()=>move(+t.dataset.i))};const move=i=>{const e=arr.indexOf(0);const ok=(Math.abs(i-e)===1&&Math.floor(i/3)===Math.floor(e/3))||Math.abs(i-e)===3;if(!ok)return;[arr[i],arr[e]]=[arr[e],arr[i]];playSound('tap');render();if(arr.join()==='1,2,3,4,5,6,7,8,0'){addCoins(30);endMsg(a,'Пазл собран!','Отлично!',30,'shift')}};render()}
+function gSnake(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');const cs=16;let cols=Math.floor(c.width/cs),rows=Math.floor(c.height/cs);let sn=[{x:5,y:5}],dir={x:1,y:0},food={x:10,y:10},s=0,dead=false;const sc=document.getElementById('score');sc.textContent='Очки: 0';const place=()=>{food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}};place();const kd=e=>{const k=e.key;if(k==='ArrowUp'&&dir.y===0)dir={x:0,y:-1};if(k==='ArrowDown'&&dir.y===0)dir={x:0,y:1};if(k==='ArrowLeft'&&dir.x===0)dir={x:-1,y:0};if(k==='ArrowRight'&&dir.x===0)dir={x:1,y:0}};document.addEventListener('keydown',kd);a.onclick=e=>{const r=c.getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;const h=sn[0];if(Math.abs(px-h.x*cs)>Math.abs(py-h.y*cs)){if(dir.x===0)dir={x:px>h.x*cs?1:-1,y:0}}else{if(dir.y===0)dir={x:0,y:py>h.y*cs?1:-1}}};const loop=()=>{if(dead)return;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};if(h.x<0||h.y<0||h.x>=cols||h.y>=rows||sn.some(p=>p.x===h.x&&p.y===h.y)){dead=true;document.removeEventListener('keydown',kd);const r=s*4;addCoins(r);endMsg(a,'Игра окончена',`Длина: ${sn.length}`,r,'snake');return}sn.unshift(h);if(h.x===food.x&&h.y===food.y){s++;sc.textContent=`Очки: ${s}`;addCoins(1);place()}else sn.pop();x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#ff2a85';x.fillRect(food.x*cs,food.y*cs,cs-2,cs-2);x.fillStyle='#00f5d4';sn.forEach(p=>x.fillRect(p.x*cs,p.y*cs,cs-2,cs-2));raf=requestAnimationFrame(loop)};loop()}
+function gMine(a){const N=4,bombs=3;let grid=Array.from({length:N},()=>Array(N).fill(0));let opened=Array.from({length:N},()=>Array(N).fill(false));let placed=0;while(placed<bombs){const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*N);if(grid[r][c]!==-1){grid[r][c]=-1;placed++}}for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(grid[r][c]===-1)continue;let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N&&grid[nr][nc]===-1)n++}grid[r][c]=n}let safeLeft=N*N-bombs;const sc=document.getElementById('score');sc.textContent='Клеток: '+safeLeft;const render=()=>{a.innerHTML='<div class="mine-grid" style="display:grid;grid-template-columns:repeat(4,72px);gap:8px">'+grid.map((row,r)=>row.map((v,c)=>`<div class="mine-cell ${opened[r][c]?'open':''}" data-r="${r}" data-c="${c}">${opened[r][c]?(v===-1?'💥':v===0?'':v):''}</div>`).join('')).join('')+'</div>';a.querySelectorAll('.mine-cell').forEach(cell=>{cell.onclick=()=>{const r=+cell.dataset.r,c=+cell.dataset.c;if(opened[r][c])return;opened[r][c]=true;if(grid[r][c]===-1){playSound('fail');const reward=Math.max(0,(N*N-bombs-safeLeft)*5);addCoins(reward);endMsg(a,'Бум! Мина',`Открыто безопасных: ${N*N-bombs-safeLeft}`,reward,'mine');return}safeLeft--;sc.textContent='Клеток: '+safeLeft;playSound('tap');if(safeLeft<=0){const reward=40;addCoins(reward);endMsg(a,'Поле очищено!','Все безопасные клетки открыты',reward,'mine');return}render()}})};render()}
+function gGuess(a){const secret=Math.floor(Math.random()*100)+1;let tries=0;const sc=document.getElementById('score');sc.textContent='Попыток: 0';a.innerHTML=`<div style="text-align:center;padding:10px"><p style="margin-bottom:10px;color:var(--muted)">Я загадал число от 1 до 100</p><input id="guess-input" type="number" min="1" max="100" style="width:120px;padding:10px;border-radius:10px;border:1px solid var(--cyan);background:#0a0f1a;color:#fff;font-size:16px;text-align:center"><button type="button" class="btn" style="width:auto;padding:10px 16px;margin-left:8px" onclick="window._guessTry()">Проверить</button><div id="guess-hint" style="margin-top:14px;font-weight:700;color:var(--gold)"></div></div>`;window._guessTry=()=>{const v=parseInt(document.getElementById('guess-input').value,10);if(!v||v<1||v>100)return;tries++;sc.textContent='Попыток: '+tries;const hint=document.getElementById('guess-hint');if(v===secret){const reward=Math.max(5,50-tries*3);addCoins(reward);playSound('win');endMsg(a,'Угадал!',`Число было ${secret}. Попыток: ${tries}`,reward,'guess')}else if(v<secret){hint.textContent='⬆ Больше';playSound('tap')}else{hint.textContent='⬇ Меньше';playSound('tap')}}}
+function gRunner(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let y=0,vy=0,onGround=true;let obs=[],spawn=0,score=0,dead=false;const sc=document.getElementById('score');sc.textContent='Очки: 0';const jump=()=>{if(onGround){vy=-12;onGround=false;playSound('tap')}};a.onclick=jump;const kd=e=>{if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();jump()}};document.addEventListener('keydown',kd);const loop=()=>{if(dead)return;vy+=0.7;y+=vy;if(y>=0){y=0;vy=0;onGround=true}spawn--;if(spawn<=0){obs.push({x:c.width,w:26+Math.random()*20,h:30+Math.random()*40});spawn=60+Math.floor(Math.random()*40)}obs.forEach(o=>o.x-=5);obs=obs.filter(o=>o.x+o.w>0);const py=c.height-40+y;for(const o of obs){const ox=o.x,ow=o.w,oh=o.h,oy=c.height-oh;if(40>ox&&40+30<ox+ow&&py+30>oy&&py<oy+oh){dead=true;document.removeEventListener('keydown',kd);const reward=score*3;addCoins(reward);endMsg(a,'Столкновение!',`Очки: ${score}`,reward,'runner');return}if(!o.scored&&ox+ow<40){o.scored=true;score++;sc.textContent='Очки: '+score;addCoins(1)}}x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#ff2a85';obs.forEach(o=>x.fillRect(o.x,c.height-o.h,o.w,o.h));x.fillStyle='#00f5d4';x.fillRect(40,py,30,30);raf=requestAnimationFrame(loop)};loop()}
+function gMem(a){const icons=['⚡','🔐','🪐','🎯','🧩','🐍','💣','🎲'];const deck=[...icons,...icons].sort(()=>Math.random()-0.5);let flipped=[],matched=0,moves=0,lock=false,matchedPairs=[];const sc=document.getElementById('score');sc.textContent='Ходы: 0';const render=()=>{a.innerHTML='<div class="mem-grid" style="display:grid;grid-template-columns:repeat(4,68px);gap:8px">'+deck.map((ic,i)=>`<div class="mem-tile ${flipped.includes(i)?'flip':''} ${matchedPairs.includes(i)?'matched':''}" data-i="${i}">${ic}</div>`).join('')+'</div>';a.querySelectorAll('.mem-tile').forEach(t=>t.onclick=()=>flip(+t.dataset.i))};const flip=i=>{if(lock||flipped.includes(i)||matchedPairs.includes(i))return;flipped.push(i);playSound('tap');render();if(flipped.length===2){moves++;sc.textContent='Ходы: '+moves;const [p,q]=flipped;if(deck[p]===deck[q]){matchedPairs.push(p,q);matched+=2;flipped=[];playSound('win');render();if(matched===deck.length){const reward=Math.max(10,60-moves*2);addCoins(reward);endMsg(a,'Все пары найдены!',`Ходов: ${moves}`,reward,'mem')}}else{lock=true;setTimeout(()=>{flipped=[];lock=false;render()},700)}}};render()}
+function g2048(a){let grid=Array.from({length:4},()=>Array(4).fill(0));let score=0;const sc=document.getElementById('score');sc.textContent='Очки: 0';const addTile=()=>{const empty=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(grid[r][c]===0)empty.push([r,c]);if(!empty.length)return false;const [r,c]=empty[Math.floor(Math.random()*empty.length)];grid[r][c]=Math.random()<0.9?2:4;return true};const render=()=>{a.innerHTML='<div class="n2048" style="display:grid;grid-template-columns:repeat(4,72px);gap:8px;background:#0a0f1a;padding:8px;border-radius:14px">'+grid.map(row=>row.map(v=>`<div class="cell" style="width:72px;height:72px;border-radius:10px;background:#1b243b;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:var(--cyan)">${v||''}</div>`).join('')).join('')+'</div>'};const move=dir=>{const before=JSON.stringify(grid);for(let i=0;i<4;i++){let line=[];for(let j=0;j<4;j++){if(dir==='left')line.push(grid[i][j]);if(dir==='right')line.push(grid[i][3-j]);if(dir==='up')line.push(grid[j][i]);if(dir==='down')line.push(grid[3-j][i])}line=line.filter(v=>v);for(let k=0;k<line.length-1;k++){if(line[k]===line[k+1]){line[k]*=2;score+=line[k];line.splice(k+1,1);k--}}while(line.length<4)line.push(0);for(let j=0;j<4;j++){if(dir==='left')grid[i][j]=line[j];if(dir==='right')grid[i][3-j]=line[j];if(dir==='up')grid[j][i]=line[j];if(dir==='down')grid[3-j][i]=line[j]}}if(JSON.stringify(grid)!==before){addTile();sc.textContent='Очки: '+score;playSound('tap');render();if(grid.flat().includes(2048)){const reward=100;addCoins(reward);endMsg(a,'2048 собрано!','Победа!',reward,'g2048')}}};addTile();addTile();render();const kd=e=>{const k=e.key;if(k==='ArrowLeft'){e.preventDefault();move('left')}if(k==='ArrowRight'){e.preventDefault();move('right')}if(k==='ArrowUp'){e.preventDefault();move('up')}if(k==='ArrowDown'){e.preventDefault();move('down')}};document.addEventListener('keydown',kd)}
+function gDodge(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let px=c.width/2,py=c.height-60;let rocks=[],spawn=0,score=0,dead=false;const sc=document.getElementById('score');sc.textContent='Очки: 0';a.onclick=e=>{const r=c.getBoundingClientRect();px=e.clientX-r.left;px=Math.max(15,Math.min(c.width-15,px))};const loop=()=>{if(dead)return;spawn--;if(spawn<=0){rocks.push({x:Math.random()*c.width,y:-20,r:8+Math.random()*14,vy:2+Math.random()*3});spawn=20+Math.floor(Math.random()*20)}rocks.forEach(o=>o.y+=o.vy);rocks=rocks.filter(o=>o.y<c.height+30);for(const o of rocks){const dx=o.x-px,dy=o.y-py;if(dx*dx+dy*dy<(o.r+14)*(o.r+14)){dead=true;const reward=Math.floor(score*2);addCoins(reward);endMsg(a,'Корабль разрушен!',`Очки: ${score}`,reward,'dodge');return}if(!o.scored&&o.y>py-20){o.scored=true;score++;sc.textContent='Очки: '+score;addCoins(1)}}x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#ff2a85';rocks.forEach(o=>{x.beginPath();x.arc(o.x,o.y,o.r,0,6.28);x.fill()});x.fillStyle='#00f5d4';x.beginPath();x.moveTo(px,py-16);x.lineTo(px-12,py+12);x.lineTo(px+12,py+12);x.closePath();x.fill();raf=requestAnimationFrame(loop)};loop()}
+function gFlappy(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let y=c.height/2,vy=0,pipes=[],score=0,dead=false,spawn=0;const sc=document.getElementById('score');sc.textContent='Очки: 0';const jump=()=>{if(!dead){vy=-6;playSound('tap')}};a.onclick=jump;const loop=()=>{if(dead)return;vy+=0.4;y+=vy;spawn--;if(spawn<=0){pipes.push({x:c.width,gap:110+Math.random()*80});spawn=70}pipes.forEach(p=>p.x-=3);pipes=pipes.filter(p=>p.x>-60);for(const p of pipes){const top=p.gap/2,bot=p.gap/2+120;if(40>p.x&&40<p.x+40&&(y-12<top||y+12>c.height-bot)){dead=true;const r=score*3;addCoins(r);endMsg(a,'Разбился!',`Очки: ${score}`,r,'flappy');return}if(!p.scored&&p.x+40<40){p.scored=true;score++;sc.textContent='Очки: '+score;addCoins(1)}}if(y>c.height-12||y<0){dead=true;const r=score*3;addCoins(r);endMsg(a,'Разбился!',`Очки: ${score}`,r,'flappy');return}x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00f5d4';pipes.forEach(p=>{x.fillRect(p.x,0,40,p.gap/2);x.fillRect(p.x,c.height-(p.gap/2+120),40,p.gap/2+120)});x.fillStyle='#fee440';x.beginPath();x.arc(40,y,12,0,6.28);x.fill();raf=requestAnimationFrame(loop)};loop()}
+function gBreakout(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let bx=c.width/2,by=c.height-60,vx=3,vy=-3,px=c.width/2,score=0;const bricks=[];for(let r=0;r<4;r++)for(let col=0;col<6;col++)bricks.push({x:col*50+10,y:r*25+20,w:45,h:20,alive:true});const sc=document.getElementById('score');sc.textContent='Очки: 0';a.onclick=e=>{const r=c.getBoundingClientRect();px=e.clientX-r.left};const loop=()=>{bx+=vx;by+=vy;if(bx<8||bx>c.width-8)vx*=-1;if(by<8)vy*=-1;if(by>c.height-30){const reward=score*2;addCoins(reward);endMsg(a,'Мяч упал',`Очки: ${score}`,reward,'breakout');return}if(by>c.height-50&&Math.abs(bx-px)<50){vy=-3;bx+=(bx-px)*0.1}for(const b of bricks){if(!b.alive)continue;if(bx>b.x&&bx<b.x+b.w&&by>b.y&&by<b.y+b.h){b.alive=false;vy*=-1;score++;sc.textContent='Очки: '+score;addCoins(1);playSound('tap')}}if(bricks.every(b=>!b.alive)){const r=50;addCoins(r);endMsg(a,'Победа!','Все кирпичи разбиты',r,'breakout');return}x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#ff2a85';bricks.forEach(b=>{if(b.alive)x.fillRect(b.x,b.y,b.w,b.h)});x.fillStyle='#00f5d4';x.fillRect(px-40,c.height-30,80,10);x.beginPath();x.arc(bx,by,7,0,6.28);x.fill();raf=requestAnimationFrame(loop)};loop()}
+function gPong(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let bx=c.width/2,by=c.height/2,vx=4,vy=3,py=c.height/2,ai=c.height/2,ps=0,as=0;const sc=document.getElementById('score');sc.textContent='Ты 0 : 0 AI';a.onclick=e=>{const r=c.getBoundingClientRect();py=e.clientY-r.top};const loop=()=>{bx+=vx;by+=vy;if(by<8||by>c.height-8)vy*=-1;ai+=(by-ai)*0.08;if(bx<20){if(by>py-40&&by<py+40){vx=4;bx=20;ps++;sc.textContent=`Ты ${ps} : ${as} AI`;playSound('win')}else{as++;vx=4;bx=c.width/2;by=c.height/2;sc.textContent=`Ты ${ps} : ${as} AI`;playSound('fail')}}if(bx>c.width-20){if(by>ai-40&&by<ai+40){vx=-4;bx=c.width-20}else{ps++;vx=-4;bx=c.width/2;by=c.height/2;sc.textContent=`Ты ${ps} : ${as} AI`;playSound('win')}}if(ps>=5){const r=40;addCoins(r);endMsg(a,'Победа!',`Счёт ${ps}:${as}`,r,'pong');return}if(as>=5){const r=5;addCoins(r);endMsg(a,'Поражение',`Счёт ${ps}:${as}`,r,'pong');return}x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#00f5d4';x.fillRect(8,py-40,10,80);x.fillStyle='#ff2a85';x.fillRect(c.width-18,ai-40,10,80);x.fillStyle='#fee440';x.beginPath();x.arc(bx,by,7,0,6.28);x.fill();raf=requestAnimationFrame(loop)};loop()}
+function gAsteroids(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let px=c.width/2,py=c.height-60,rocks=[],score=0,spawn=0,dead=false;const sc=document.getElementById('score');sc.textContent='Очки: 0';a.onclick=e=>{const r=c.getBoundingClientRect();px=e.clientX-r.left;px=Math.max(20,Math.min(c.width-20,px));rocks.push({x:px,y:py-20,r:5,vy:-7})};const loop=()=>{if(dead)return;spawn--;if(spawn<=0){rocks.push({x:Math.random()*c.width,y:-20,r:14+Math.random()*10,vy:2+Math.random()*2});spawn=30}rocks.forEach(o=>o.y+=o.vy);rocks=rocks.filter(o=>o.y<c.height+30&&o.y>-30);for(const o of rocks){if(o.r<=6)continue;const dx=o.x-px,dy=o.y-py;if(dx*dx+dy*dy<(o.r+12)*(o.r+12)){dead=true;const r=score*2;addCoins(r);endMsg(a,'Корабль сбит!',`Очки: ${score}`,r,'asteroids');return}}x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#ff2a85';rocks.forEach(o=>{x.beginPath();x.arc(o.x,o.y,o.r,0,6.28);x.fill()});x.fillStyle='#00f5d4';x.beginPath();x.moveTo(px,py-14);x.lineTo(px-12,py+12);x.lineTo(px+12,py+12);x.closePath();x.fill();raf=requestAnimationFrame(loop)};loop()}
+function gTTT(a){let b=Array(9).fill('');let turn='X',done=false;const sc=document.getElementById('score');sc.textContent='Твой ход (X)';const win=p=>{const w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return w.some(l=>l.every(i=>b[i]===p))};const render=()=>{a.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,90px);gap:8px">'+b.map((v,i)=>`<div class="pad" data-i="${i}" style="width:90px;height:90px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:${v==='X'?'#00f5d4':v==='O'?'#ff2a85':'#fff'}">${v}</div>`).join('')+'</div>';a.querySelectorAll('.pad').forEach(p=>p.onclick=()=>move(+p.dataset.i))};const move=i=>{if(done||b[i]||turn!=='X')return;b[i]='X';playSound('tap');check()};const check=()=>{render();if(win('X')){done=true;const r=30;addCoins(r);endMsg(a,'Ты победил!','X выиграл',r,'ttt');return}if(b.every(v=>v)){done=true;const r=5;addCoins(r);endMsg(a,'Ничья','',r,'ttt');return}turn='O';setTimeout(ai,300)};const ai=()=>{const empty=b.map((v,i)=>v?null:i).filter(v=>v!==null);if(!empty.length)return;let best=empty[0];for(const i of empty){b[i]='O';if(win('O')){b[i]='';best=i;break}b[i]=''}if(best===empty[0]){for(const i of empty){b[i]='X';if(win('X')){b[i]='';best=i;break}b[i]=''}}b[best]='O';playSound('tap');if(win('O')){done=true;const r=5;addCoins(r);endMsg(a,'Поражение','O выиграл',r,'ttt');return}if(b.every(v=>v)){done=true;const r=5;addCoins(r);endMsg(a,'Ничья','',r,'ttt');return}turn='X';check()};render()}
+function gPuzzle15(a){let arr=Array.from({length:15},(_,i)=>i+1).concat(0);for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}const sc=document.getElementById('score');sc.textContent='Собери 1-15';const render=()=>{a.innerHTML='<div style="display:grid;grid-template-columns:repeat(4,70px);gap:6px">'+arr.map((v,i)=>`<div class="shift-tile ${v?'':'empty'}" data-i="${i}" style="width:70px;height:70px">${v||''}</div>`).join('')+'</div>';a.querySelectorAll('.shift-tile').forEach(t=>t.onclick=()=>move(+t.dataset.i))};const move=i=>{const e=arr.indexOf(0);const ok=(Math.abs(i-e)===1&&Math.floor(i/4)===Math.floor(e/4))||Math.abs(i-e)===4;if(!ok)return;[arr[i],arr[e]]=[arr[e],arr[i]];playSound('tap');render();if(arr.join()==='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0'){const r=100;addCoins(r);endMsg(a,'Пятнашки собраны!','Победа!',r,'puzzle15')}};render()}
+function gSudoku(a){const sol=[[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]];let g=sol.map(r=>r.slice());const hidden=[[0,0],[1,1],[2,2],[3,3],[0,3],[3,0]];hidden.forEach(([r,c])=>g[r][c]=0);const sc=document.getElementById('score');sc.textContent='Заполни 4x4';const render=()=>{a.innerHTML='<div style="display:grid;grid-template-columns:repeat(4,70px);gap:6px">'+g.map((row,r)=>row.map((v,c)=>`<div class="shift-tile" data-r="${r}" data-c="${c}" style="width:70px;height:70px;font-size:22px">${v||'?'}</div>`).join('')).join('')+'</div>';a.querySelectorAll('.shift-tile').forEach(t=>t.onclick=()=>{const r=+t.dataset.r,c=+t.dataset.c;if(g[r][c])return;const v=parseInt(prompt('Число 1-4:'),10);if(v>=1&&v<=4){g[r][c]=v;playSound('tap');render();if(g.every((row,r)=>row.every((x,c)=>x===sol[r][c]))){const rw=40;addCoins(rw);endMsg(a,'Судоку решено!','Победа!',rw,'sudoku')}}})};render()}
+function gReaction(a){a.innerHTML='<div id="react-box" style="width:100%;height:300px;border-radius:16px;background:#ff2a85;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;cursor:pointer">Жди зелёный...</div>';let t0=0,ready=false;const box=document.getElementById('react-box');timers.push(setTimeout(()=>{box.style.background='#00f5d4';box.textContent='ЖМИ!';ready=true;t0=Date.now()},1500+Math.random()*2000));box.onclick=()=>{if(!ready){clearAll();box.textContent='Слишком рано!';playSound('fail');setTimeout(()=>openGame('reaction'),1000);return}const dt=Date.now()-t0;const r=Math.max(5,Math.floor(100-Math.min(95,dt/10)));addCoins(r);box.textContent=`${dt}мс — +${r} 🪙`;playSound('win');setTimeout(()=>openGame('reaction'),1500)}}
+function gSimon(a){let seq=[],step=0,lvl=1,locked=true;const sc=document.getElementById('score');sc.textContent='Уровень: 1';a.innerHTML='<div id="simon-status" style="margin-bottom:10px;font-weight:700;color:var(--cyan)">Смотри...</div><div class="pad-grid"><div class="pad" data-i="0"></div><div class="pad" data-i="1"></div><div class="pad" data-i="2"></div><div class="pad" data-i="3"></div></div>';const pads=a.querySelectorAll('.pad'),st=document.getElementById('simon-status');const fl=id=>{pads[id].classList.add('l'+id);setTimeout(()=>pads[id].classList.remove('l'+id),300)};const next=()=>{locked=true;step=0;st.textContent='Смотри...';seq.push(Math.floor(Math.random()*4));seq.forEach((id,i)=>{timers.push(setTimeout(()=>{fl(id);playSound('tap');if(i===seq.length-1)setTimeout(()=>{locked=false;st.textContent='Повтори!'},350)},(i+1)*550))})};pads.forEach(p=>p.onclick=()=>{if(locked)return;const id=+p.dataset.i;fl(id);playSound('tap');if(id===seq[step]){step++;if(step===seq.length){const r=lvl*4;addCoins(r);lvl++;sc.textContent=`Уровень: ${lvl} (+${r} 🪙)`;setTimeout(next,600)}}else{const r=Math.max(0,(lvl-1)*4);endMsg(a,'Ошибка!',`Уровень: ${lvl-1}`,r,'simon')}});next()}
+function gHangman(a){const words=['КОТ','ДОМ','СЛОН','ИГРА','КНИГА','МАШИНА','СОБАКА','РАКЕТА'];const w=words[Math.floor(Math.random()*words.length)];const guess=Array(w.length).fill('_');let tries=6;const sc=document.getElementById('score');sc.textContent='Попыток: 6';const render=()=>{a.innerHTML=`<div style="text-align:center"><div style="font-size:32px;letter-spacing:8px;font-weight:900;color:var(--cyan)">${guess.join(' ')}</div><div style="margin:10px 0;color:var(--muted)">Слово: ${w.length} букв</div><div style="display:grid;grid-template-columns:repeat(6,50px);gap:6px;margin-top:12px">`+'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('').map(l=>`<button type="button" class="btn" style="font-size:11px;padding:6px" onclick="window._hm('${l}')">${l}</button>`).join('')+'</div></div>'};window._hm=l=>{if(tries<=0)return;if(w.includes(l)){for(let i=0;i<w.length;i++)if(w[i]===l)guess[i]=l;if(!guess.includes('_')){const r=30;addCoins(r);endMsg(a,'Победа!',`Слово: ${w}`,r,'hangman');return}}else{tries--;sc.textContent='Попыток: '+tries;playSound('fail');if(tries<=0){const r=5;addCoins(r);endMsg(a,'Проигрыш',`Слово: ${w}`,r,'hangman');return}}render()};render()}
+function gMath(a){let score=0,t=15;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 15с';const gen=()=>{const x=Math.floor(Math.random()*20)+1,y=Math.floor(Math.random()*20)+1;return{q:`${x}+${y}`,a:x+y}};let cur=gen();const render=()=>{a.innerHTML=`<div style="text-align:center"><div style="font-size:36px;font-weight:900;color:var(--gold);margin-bottom:14px">${cur.q} = ?</div><input id="math-in" type="number" style="width:120px;padding:10px;border-radius:10px;border:1px solid var(--cyan);background:#0a0f1a;color:#fff;font-size:18px;text-align:center"><button type="button" class="btn" style="width:auto;padding:10px 16px;margin-left:8px" onclick="window._mcheck()">OK</button></div>`};window._mcheck=()=>{const v=parseInt(document.getElementById('math-in').value,10);if(v===cur.a){score++;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;addCoins(1);playSound('win')}else playSound('fail');cur=gen();render()};timers.push(setInterval(()=>{t--;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;if(t<=0){clearAll();const r=score*2;addCoins(r);endMsg(a,'Время вышло!',`Решено: ${score}`,r,'math')}},1000));render()}
+function gClicker(a){let score=0,per=1;const sc=document.getElementById('score');sc.textContent='Монет: 0';const render=()=>{a.innerHTML=`<div style="text-align:center"><div style="font-size:60px;margin-bottom:10px">👆</div><button type="button" class="btn" style="width:auto;padding:14px 30px;font-size:16px" onclick="window._clk()">КЛИК</button><div style="margin-top:14px;color:var(--muted)">За клик: +${per} 🪙</div><button type="button" class="btn" style="margin-top:10px" onclick="window._upg()">Прокачать (+1 за 50 🪙)</button></div>`};window._clk=()=>{score+=per;addCoins(per);sc.textContent='Монет: '+score;playSound('coin')};window._upg=()=>{if(S.coins>=50){S.coins-=50;per++;save();playSound('win');render()}else alert('Мало монет')};render()}
+function gTimer(a){let t=0,run=false,start=0;const sc=document.getElementById('score');sc.textContent='Останови на 5.00с';a.innerHTML='<div style="text-align:center"><div id="timer-display" style="font-size:48px;font-weight:900;color:var(--cyan);margin-bottom:14px">0.00</div><button type="button" class="btn" style="width:auto;padding:12px 24px" onclick="window._tstart()">СТАРТ</button> <button type="button" class="btn" style="width:auto;padding:12px 24px" onclick="window._tstop()">СТОП</button></div>';window._tstart=()=>{run=true;start=Date.now();const ti=setInterval(()=>{if(!run){clearInterval(ti);return}const dt=(Date.now()-start)/1000;document.getElementById('timer-display').textContent=dt.toFixed(2)},50);timers.push(ti)};window._tstop=()=>{if(!run)return;run=false;const dt=(Date.now()-start)/1000;const diff=Math.abs(dt-5);const r=Math.max(5,Math.floor(100-diff*15));addCoins(r);document.getElementById('timer-display').textContent=dt.toFixed(2);playSound('win');setTimeout(()=>openGame('timer'),1200)}}
+function gNim(a){let rocks=15;const sc=document.getElementById('score');sc.textContent='Камней: 15';const render=()=>{a.innerHTML=`<div style="text-align:center"><div style="font-size:40px;margin-bottom:10px">${'🪨'.repeat(Math.min(rocks,20))}</div><div style="margin-bottom:10px;color:var(--muted)">Камней: ${rocks}</div><button type="button" class="btn" style="width:auto;padding:10px 18px;margin:4px" onclick="window._nim(1)">Взять 1</button><button type="button" class="btn" style="width:auto;padding:10px 18px;margin:4px" onclick="window._nim(2)">Взять 2</button><button type="button" class="btn" style="width:auto;padding:10px 18px;margin:4px" onclick="window._nim(3)">Взять 3</button></div>`};window._nim=n=>{if(rocks<=0||n>rocks)return;rocks-=n;sc.textContent='Камней: '+rocks;if(rocks===0){const r=20;addCoins(r);endMsg(a,'Ты взял последний!','Победа!',r,'nim');return}const ai=Math.min(3,rocks);rocks-=ai;sc.textContent='Камней: '+rocks;playSound('tap');if(rocks===0){const r=5;addCoins(r);endMsg(a,'AI взял последний','Поражение',r,'nim');return}render()};render()}
+function gFastMath(a){let score=0,t=10;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 10с';const gen=()=>{const x=Math.floor(Math.random()*10)+1,y=Math.floor(Math.random()*10)+1;const op=Math.random()<0.5?'+':'-';return op==='+'?{q:`${x}+${y}`,a:x+y}:{q:`${x}-${y}`,a:x-y}};let cur=gen();const render=()=>{a.innerHTML=`<div style="text-align:center"><div style="font-size:34px;font-weight:900;color:var(--gold);margin-bottom:14px">${cur.q} = ?</div><input id="fm-in" type="number" style="width:120px;padding:10px;border-radius:10px;border:1px solid var(--cyan);background:#0a0f1a;color:#fff;font-size:18px;text-align:center"><button type="button" class="btn" style="width:auto;padding:10px 16px;margin-left:8px" onclick="window._fmcheck()">OK</button></div>`};window._fmcheck=()=>{const v=parseInt(document.getElementById('fm-in').value,10);if(v===cur.a){score++;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;addCoins(1);playSound('win')}else playSound('fail');cur=gen();render()};timers.push(setInterval(()=>{t--;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;if(t<=0){clearAll();const r=score*3;addCoins(r);endMsg(a,'Время вышло!',`Решено: ${score}`,r,'fastmath')}},1000));render()}
+function gMaze(a){const N=8;let maze=[];for(let r=0;r<N;r++){maze.push([]);for(let c=0;c<N;c++)maze[r].push(Math.random()<0.25?1:0)}maze[0][0]=0;maze[N-1][N-1]=0;let px=0,py=0;const sc=document.getElementById('score');sc.textContent='Найди выход';const render=()=>{a.innerHTML='<div style="display:grid;grid-template-columns:repeat(8,40px);gap:2px">'+maze.map((row,r)=>row.map((v,c)=>`<div style="width:40px;height:40px;border-radius:6px;background:${v?'#232d47':(r===px&&c===py?'#00f5d4':(r===N-1&&c===N-1?'#fee440':'#0a0f1a'))};border:1px solid #2e3b5e"></div>`).join('')).join('')+'</div>'};const move=(dr,dc)=>{const nr=px+dr,nc=py+dc;if(nr<0||nc<0||nr>=N||nc>=N||maze[nr][nc])return;px=nr;py=nc;playSound('tap');render();if(px===N-1&&py===N-1){const r=40;addCoins(r);endMsg(a,'Выход найден!','Победа!',r,'maze')}};render();const kd=e=>{if(e.key==='ArrowUp')move(-1,0);if(e.key==='ArrowDown')move(1,0);if(e.key==='ArrowLeft')move(0,-1);if(e.key==='ArrowRight')move(0,1)};document.addEventListener('keydown',kd)}
+function gStroop(a){const colors=[{n:'КРАСНЫЙ',c:'#ff2a85'},{n:'СИНИЙ',c:'#00bbf9'},{n:'ЗЕЛЁНЫЙ',c:'#00f5d4'},{n:'ЖЁЛТЫЙ',c:'#fee440'}];let score=0,t=15;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 15с';const next=()=>{const word=colors[Math.floor(Math.random()*4)],col=colors[Math.floor(Math.random()*4)],correct=col,opts=[...colors].sort(()=>Math.random()-0.5);a.innerHTML=`<div style="text-align:center"><div style="font-size:40px;font-weight:900;color:${col.c};margin-bottom:20px">${word.n}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`+opts.map(o=>`<button type="button" class="btn" style="background:${o.c};color:#000" onclick="window._str('${o.n}')">${o.n}</button>`).join('')+'</div></div>';window._str=n=>{if(n===correct.n){score++;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;addCoins(1);playSound('win')}else playSound('fail');next()}};timers.push(setInterval(()=>{t--;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;if(t<=0){clearAll();const r=score*2;addCoins(r);endMsg(a,'Время вышло!',`Очки: ${score}`,r,'stroop')}},1000));next()}
+function gStars(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let stars=[],score=0,t=20,spawn=0;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 20с';c.onclick=e=>{const r=c.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;stars=stars.filter(s=>{const d=(s.x-mx)**2+(s.y-my)**2;if(d<900){score++;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;addCoins(1);playSound('coin');return false}return true})};timers.push(setInterval(()=>{t--;sc.textContent=`Очки: ${score} | ⏱ ${t}с`;if(t<=0){clearAll();const r=score*2;addCoins(r);endMsg(a,'Время вышло!',`Поймано: ${score}`,r,'stars')}},1000));const loop=()=>{spawn--;if(spawn<=0){stars.push({x:Math.random()*c.width,y:-10,vy:1+Math.random()*2});spawn=25}stars.forEach(s=>s.y+=s.vy);stars=stars.filter(s=>s.y<c.height+20);x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fee440';x.font='24px sans-serif';stars.forEach(s=>x.fillText('⭐',s.x,s.y));raf=requestAnimationFrame(loop)};loop()}
+function gRevSnake(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');const cs=18;let cols=Math.floor(c.width/cs),rows=Math.floor(c.height/cs);let sn=[{x:5,y:5},{x:4,y:5},{x:3,y:5}],dir={x:1,y:0},food={x:10,y:10},s=0,dead=false;const sc=document.getElementById('score');sc.textContent='Очки: 0';const place=()=>{food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}};place();const kd=e=>{const k=e.key;if(k==='ArrowUp'&&dir.y===0)dir={x:0,y:-1};if(k==='ArrowDown'&&dir.y===0)dir={x:0,y:1};if(k==='ArrowLeft'&&dir.x===0)dir={x:-1,y:0};if(k==='ArrowRight'&&dir.x===0)dir={x:1,y:0}};document.addEventListener('keydown',kd);const loop=()=>{if(dead)return;const tail=sn.pop();sn.unshift({x:sn[0].x+dir.x,y:sn[0].y+dir.y});if(sn[0].x===food.x&&sn[0].y===food.y){s++;sc.textContent='Очки: '+s;addCoins(1);place()}else{sn.pop();sn.push(tail)}if(sn[0].x<0||sn[0].y<0||sn[0].x>=cols||sn[0].y>=rows||sn.slice(1).some(p=>p.x===sn[0].x&&p.y===sn[0].y)){dead=true;const r=s*3;addCoins(r);endMsg(a,'Игра окончена',`Очки: ${s}`,r,'reversesnake');return}x.fillStyle='#0a0f1a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fee440';x.fillRect(food.x*cs,food.y*cs,cs-2,cs-2);x.fillStyle='#9b5de5';sn.forEach(p=>x.fillRect(p.x*cs,p.y*cs,cs-2,cs-2));raf=requestAnimationFrame(loop)};loop()}
+function gTapSpeed(a){let score=0,t=10;const sc=document.getElementById('score');sc.textContent='Тапов: 0 | ⏱ 10с';a.innerHTML='<div style="text-align:center"><div id="tap-btn" style="width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#00f5d4,#0077b6);margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer">👊</div><div id="tap-info" style="color:var(--muted)">Тапай как можно чаще!</div></div>';const btn=document.getElementById('tap-btn');btn.onclick=()=>{score++;sc.textContent=`Тапов: ${score} | ⏱ ${t}с`;playSound('tap')};timers.push(setInterval(()=>{t--;sc.textContent=`Тапов: ${score} | ⏱ ${t}с`;if(t<=0){clearAll();const r=Math.floor(score/2);addCoins(r);endMsg(a,'Время вышло!',`Тапов: ${score}`,r,'tapspeed')}},1000))}
+// ===== АДМИН =====
+function openAdminLogin(){const u=prompt('Логин:');if(u===null)return;const p=prompt('Пароль:');if(u===ADMIN_LOGIN&&p===ADMIN_PASS){S.loggedIn='administration';S.ranks['administration']='admin';save();openAdminPanel()}else{alert('Неверный логин или пароль');playSound('fail')}}
+function openAdminPanel(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-admin').classList.add('active');renderAdmin()}
+function renderAdmin(){const c=document.getElementById('admin-content');c.innerHTML=`<div class="tour-card"><div class="tour-title">👑 Администратор: administration</div><div class="tour-desc">Только администратор может создавать игры и выдавать деньги. Редактор — следит за чатом (мут/warn). Модер — мут/warn по просьбе.</div></div><div class="tour-card"><div class="tour-title">🧪 Создать игру</div><input class="admin-input" id="ng-title" placeholder="Название игры"><input class="admin-input" id="ng-desc" placeholder="Описание"><input class="admin-input" id="ng-emoji" placeholder="Эмодзи (например 🎮)"><textarea class="admin-textarea" id="ng-code" placeholder="JS-код игры (функция, которая получает arena)"></textarea><button type="button" class="btn gold" onclick="createGame()">Создать и выпустить в бета-тест</button></div><div class="tour-card"><div class="tour-title">📋 Мои игры</div><div id="admin-games"></div></div><div class="tour-card"><div class="tour-title">🎖️ Ранги игроков</div><div id="admin-ranks"></div><input class="admin-input" id="rank-user" placeholder="Ник игрока" style="margin-top:8px"><select id="rank-select" class="admin-input"><option value="tester">Тестировщик</option><option value="editor">Редактор</option><option value="mod">Модер</option><option value="admin">Администратор</option></select><button type="button" class="btn" onclick="setRank()">Выдать ранг</button></div><div class="tour-card"><div class="tour-title">💰 Выдать монеты (только админ)</div><input class="admin-input" id="give-amount" type="number" placeholder="Сколько монет"><button type="button" class="btn gold" onclick="giveCoins()">Выдать</button></div><button type="button" class="ghost" style="margin-top:10px" onclick="switchTab('games')">← Вернуться в игры</button>`;renderAdminGames();renderAdminRanks()}
+function createGame(){const title=document.getElementById('ng-title').value.trim(),desc=document.getElementById('ng-desc').value.trim(),emoji=document.getElementById('ng-emoji').value.trim()||'🎮',code=document.getElementById('ng-code').value.trim();if(!title||!code){alert('Нужны название и код');return}const id='custom_'+Date.now();S.customGames.push({id,title,desc,emoji,code,status:'beta',author:'administration'});save();alert('Игра создана и выпущена в бета-тест!');playSound('win');renderAdmin()}
+function renderAdminGames(){const el=document.getElementById('admin-games');if(!S.customGames.length){el.innerHTML='<div style="color:var(--muted);font-size:12px">Пока нет игр</div>';return}el.innerHTML=S.customGames.map(g=>`<div class="rank-row"><div>${g.emoji} <b>${g.title}</b> <span class="badge ${g.status==='beta'?'tester':'admin'}">${g.status==='beta'?'БЕТА':'РЕЛИЗ'}</span></div><div><button type="button" class="ghost" onclick="toggleGameStatus('${g.id}')">${g.status==='beta'?'Выпустить':'В бета'}</button> <button type="button" class="ghost" onclick="deleteGame('${g.id}')" style="background:#3a0f1e">Удалить</button></div></div>`).join('')}
+function toggleGameStatus(id){const g=S.customGames.find(x=>x.id===id);if(!g)return;g.status=g.status==='beta'?'release':'beta';save();renderAdminGames()}
+function deleteGame(id){if(!confirm('Удалить игру?'))return;S.customGames=S.customGames.filter(x=>x.id!==id);save();renderAdminGames()}
+function renderAdminRanks(){const el=document.getElementById('admin-ranks');const entries=Object.entries(S.ranks);if(!entries.length){el.innerHTML='<div style="color:var(--muted);font-size:12px">Пока никому не выдан ранг</div>';return}el.innerHTML=entries.map(([user,rank])=>`<div class="rank-row"><div>${user} <span class="badge ${rank}">${rank}</span></div><div><select onchange="changeRank('${user}',this.value)"><option value="tester" ${rank==='tester'?'selected':''}>Тестировщик</option><option value="editor" ${rank==='editor'?'selected':''}>Редактор</option><option value="mod" ${rank==='mod'?'selected':''}>Модер</option><option value="admin" ${rank==='admin'?'selected':''}>Администратор</option></select></div></div>`).join('')}
+function setRank(){const u=document.getElementById('rank-user').value.trim(),r=document.getElementById('rank-select').value;if(!u){alert('Введи ник');return}S.ranks[u]=r;save();renderAdminRanks();alert(`Ранг ${r} выдан игроку ${u}`);playSound('win')}
+function changeRank(user,rank){S.ranks[user]=rank;save();renderAdminRanks();playSound('tap')}
+function giveCoins(){const a=parseInt(document.getElementById('give-amount').value,10);if(!a||a<=0){alert('Введи число');return}if(S.loggedIn!=='administration'){alert('Только администратор может выдавать монеты');return}addCoins(a);alert(`Выдано +${a} 🪙`);playSound('win')}
+// ===== СТАРТ =====
+document.addEventListener('DOMContentLoaded',()=>{save();renderGames();playSound('tap')});
+if(document.readyState!=='loading'){save();renderGames();playSound('tap')}
+}catch(err){
+  document.body.innerHTML='<div style="padding:20px;color:#ff2a85;font-family:monospace">Ошибка загрузки: '+err.message+'</div>';
+  console.error(err);
 }
-function addCoins(n){state.coins+=n;save()}
-function clearAll(){timers.forEach(t=>clearInterval(t));timers.forEach(t=>clearTimeout(t));timers=[];if(raf)cancelAnimationFrame(raf);raf=null}
-function renderGames(){
-  const g=document.getElementById('games-grid');g.innerHTML='';
-  GAMES.forEach((x,idx)=>{
-    const d=document.createElement('div');d.className='card';
-    d.style.animationDelay=(idx*30)+'ms';
-    d.innerHTML=`<div class="ic">${x.i}</div><div class="tt">${x.t}</div><div class="ds">${x.d}</div><button class="btn" onclick="openGame('${x.id}')">Играть</button>`;
-    g.appendChild(d);
-  });
-}
-function switchTab(t,btn){
-  exitGame(true);
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById('screen-'+t).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
-  if(t==='shop')renderShop();
-  playSound('tap');
-}
-function exitGame(silent){
-  clearAll();
-  if(!silent){
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    document.getElementById('screen-games').classList.add('active');
-  }
-}
-function renderShop(){
-  const l=document.getElementById('shop-list');l.innerHTML='';
-  shopItems.forEach(it=>{
-    const owned=state.owned.includes(it.e);const eq=state.avatar===it.e;
-    const d=document.createElement('div');d.className='shop-item';
-    d.innerHTML=`<div class="shop-emoji">${it.e}</div><div class="shop-name">${it.n}</div><button class="btn-buy ${owned?'owned':''}" onclick="buy('${it.e}',${it.p})">${eq?'Выбран':owned?'Надеть':'🪙 '+it.p}</button>`;
-    l.appendChild(d);
-  });
-}
-function buy(e,p){
-  if(state.owned.includes(e)){state.avatar=e}
-  else if(state.coins>=p){state.coins-=p;state.owned.push(e);state.avatar=e}
-  else{alert('Не хватает монет!');return}
-  save();renderShop();playSound('win');
-}
-function applyPromo(){
-  const v=document.getElementById('promo-input').value.trim().toUpperCase();
-  if(v==='HEAD2027'&&!state.promos.includes(v)){state.promos.push(v);state.coins+=150;save();alert('Промокод принят! +150 🪙')}
-  else if(state.promos.includes(v)){alert('Уже использован')}
-  else{alert('Неверный промокод')}
-}
-// Звуки (Web Audio API)
-let audioCtx=null;
-function playSound(type){
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    const o=audioCtx.createOscillator();const g=audioCtx.createGain();
-    o.connect(g);g.connect(audioCtx.destination);
-    if(type==='tap'){o.frequency.value=600;g.gain.value=.05;o.start();o.stop(audioCtx.currentTime+.06)}
-    if(type==='win'){o.frequency.value=880;g.gain.value=.08;o.start();o.stop(audioCtx.currentTime+.15)}
-    if(type==='fail'){o.frequency.value=200;g.gain.value=.08;o.start();o.stop(audioCtx.currentTime+.2)}
-  }catch(e){}
-}
-// --- Игры ---
-function openGame(id){
-  clearAll();
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById('screen-arena').classList.add('active');
-  const a=document.getElementById('arena');a.innerHTML='';
-  document.getElementById('score').textContent='Очки: 0';
-  const m={catch:gCatch,safe:gSafe,orbit:gOrbit,aim:gAim,shift:gShift,snake:gSnake,mine:gMine,guess:gGuess,runner:gRunner,mem:gMem,g2048:g2048,dodge:gDodge};
-  m[id](a);playSound('tap');
-}
-function endMsg(a,title,sub,reward,id){
-  playSound('win');
-  a.innerHTML=`<div class="msg"><h3>${title}</h3><p>${sub}</p><p style="color:var(--cyan);font-weight:800">Награда: +${reward} 🪙</p><button class="btn" onclick="openGame('${id}')">Ещё раз</button></div>`;
-}
-/* 1. Неоновый Перехват */
-function gCatch(a){let s=0,t=20;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 20с';const ti=setInterval(()=>{t--;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;if(t<=0){clearAll();const r=Math.max(5,s*2);addCoins(r);endMsg(a,'Время вышло!',`Счёт: ${s}`,r,'catch')}},1000);timers.push(ti);const sp=setInterval(()=>{const o=document.createElement('div');const bad=Math.random()<.3;o.className='orb '+(bad?'bad':'good');o.textContent=bad?'👾':'⚡';o.style.left=Math.random()*(a.clientWidth-55)+'px';o.style.top=Math.random()*(a.clientHeight-55)+'px';o.onclick=()=>{s=bad?Math.max(0,s-2):s+1;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;playSound(bad?'fail':'win');o.remove()};a.appendChild(o);setTimeout(()=>o.remove(),1100)},550);timers.push(sp)}
-/* 2. Взлом Сейфа */
-function gSafe(a){let seq=[],step=0,lvl=1,locked=true;const sc=document.getElementById('score');sc.textContent='Уровень: 1';a.innerHTML=`<div id="sst" style="margin-bottom:14px;font-weight:700;color:var(--cyan)">Смотри на код...</div><div class="pad-grid"><div class="pad" data-i="0"></div><div class="pad" data-i="1"></div><div class="pad" data-i="2"></div><div class="pad" data-i="3"></div></div>`;const pads=a.querySelectorAll('.pad'),st=document.getElementById('sst');function fl(id){pads[id].classList.add('l'+id);setTimeout(()=>pads[id].classList.remove('l'+id),350)}function next(){locked=true;step=0;st.textContent='Запоминай...';seq.push(Math.floor(Math.random()*4));seq.forEach((id,i)=>{const tm=setTimeout(()=>{fl(id);playSound('tap');if(i===seq.length-1){setTimeout(()=>{locked=false;st.textContent='Повтори!'},400)}},(i+1)*650);timers.push(tm)})}pads.forEach(p=>p.onclick=()=>{if(locked)return;const id=+p.dataset.i;fl(id);playSound('tap');if(id===seq[step]){step++;if(step===seq.length){const r=lvl*5;addCoins(r);lvl++;sc.textContent=`Уровень: ${lvl} (+${r} 🪙)`;setTimeout(next,700)}}else{locked=true;const r=Math.max(0,(lvl-1)*5);endMsg(a,'Тревога! Неверный код',`Пройдено уровней: ${lvl-1}`,r,'safe')}});next()}
-/* 3. Прыжок по Орбитам */
-function gOrbit(a){const sc=document.getElementById('score');let s=0;sc.textContent='Орбит: 0';const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');let cx=c.width/2,cy=c.height/2,ang=0,rad=55,tgt=115,jump=false,br=55;c.onclick=()=>{if(!jump)jump=true};function loop(){x.clearRect(0,0,c.width,c.height);x.strokeStyle='rgba(0,245,212,.35)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,rad,0,6.28);x.stroke();x.strokeStyle='rgba(255,42,133,.6)';x.setLineDash([8,6]);x.beginPath();x.arc(cx,cy,tgt,0,6.28);x.stroke();x.setLineDash([]);ang+=.045;if(jump){br+=6;if(Math.abs(br-tgt)<7){jump=false;s++;addCoins(3);sc.textContent=`Орбит: ${s} (+3 🪙)`;br=55;tgt=95+Math.random()*55}else if(br>tgt+20){clearAll();endMsg(a,'Улетел в космос!',`Орбит: ${s}`,s*3,'orbit');return}}const bx=cx+Math.cos(ang)*br,by=cy+Math.sin(ang)*br;x.fillStyle='#00f5d4';x.beginPath();x.arc(bx,by,10,0,6.28);x.fill();x.fillStyle='#8b9bb4';x.font='12px sans-serif';x.textAlign='center';x.fillText('Тапни — прыжок на розовую орбиту',cx,c.height-14);raf=requestAnimationFrame(loop)}loop()}
-/* 4. Клик-Тир */
-function gAim(a){let s=0,t=15;const sc=document.getElementById('score');sc.textContent='Очки: 0 | ⏱ 15с';const ti=setInterval(()=>{t--;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;if(t<=0){clearAll();const r=s*3;addCoins(r);endMsg(a,'Время вышло!',`Попаданий: ${s}`,r,'aim')}},1000);timers.push(ti);const sp=setInterval(()=>{const o=document.createElement('div');o.className='orb good';o.textContent='🎯';o.style.width='44px';o.style.height='44px';o.style.left=Math.random()*(a.clientWidth-48)+'px';o.style.top=Math.random()*(a.clientHeight-48)+'px';o.onclick=()=>{s++;sc.textContent=`Очки: ${s} | ⏱ ${t}с`;playSound('win');o.remove()};a.appendChild(o);setTimeout(()=>o.remove(),900)},450);timers.push(sp)}
-/* 5. Пазл-Сдвиг */
-function gShift(a){let arr=[1,2,3,4,5,6,7,8,0];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}const sc=document.getElementById('score');sc.textContent='Собери 1-8';function render(){a.innerHTML='<div class="shift-grid">'+arr.map((v,i)=>`<div class="shift-tile ${v?'':'empty'}" data-i="${i}">${v||''}</div>`).join('')+'</div>';a.querySelectorAll('.shift-tile').forEach(t=>t.onclick=()=>move(+t.dataset.i))}function move(i){const e=arr.indexOf(0);const ok=(Math.abs(i-e)===1&&Math.floor(i/3)===Math.floor(e/3))||Math.abs(i-e)===3;if(!ok)return;[arr[i],arr[e]]=[arr[e],arr[i]];playSound('tap');render();if(arr.join()==='1,2,3,4,5,6,7,8,0'){addCoins(30);endMsg(a,'Пазл собран!','Отлично!',30,'shift')}}render()}
-/* 6. Неон-Змейка */
-function gSnake(a){const c=document.createElement('canvas');c.width=a.clientWidth;c.height=a.clientHeight;a.appendChild(c);const x=c.getContext('2d');const cs=16;let cols=Math.floor(c.width/cs),rows=Math.floor(c.height/cs);let sn=[{x:5,y:5}],dir={x:1,y:0},food={x:10,y:10},s=0,dead=false;const sc=document.getElementById('score');sc.textContent='Очки: 0';function place(){food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}}place();const kd=e=>{const k=e.key;if(k==='ArrowUp'&&dir.y===0)dir={x:0,y:-1};if(k==='ArrowDown'&&dir.y===0)dir={x:0,y:1};if(k==='ArrowLeft'&&dir.x===0)dir={x:-1,y:0};if(k==='ArrowRight'&&dir.x===0)dir={x:1,y:0}};document.addEventListener('keydown',kd);a.onclick=e=>{const r=c.getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;const h=sn[0];if(Math.abs(px-h.x*cs)>Math.abs(py-h.y*cs)){if(dir.x===0)dir={x:px>h.x*cs?1:-1,y:0}}else{if(dir.y===0)dir={x:0,y:py>h.y*cs?1:-1}}};function loop(){if(dead)return;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};if(h.x<0||h.y<0||h.x>=cols||h.y>=rows||sn.some(p=>p.x===h.x&&p.y===h.y)){dead=true;document.removeEventListener('keydown',kd);const r=s*4;addCoins(r);endMsg(a,'Игра окончена',`Длина: ${sn.length}`,r,'snake');return}sn.unshift(h);if(h.x===food.x&&h.y===food.y){s++;sc.textContent=`Очки: ${s}`;addCoins(1);place()}else sn.pop();x.fillStyle='#0f1422';x.fillRect(0,0,c.width,c.height);x.fillStyle='#ff2a85';x.fillRect(food.x*cs,food.y*cs,cs-2,cs-2);x.fillStyle='#00f5d4';sn.forEach(p=>x.fillRect(p.x*cs,p.y*cs,cs-2,cs-2));raf=requestAnimationFrame(loop)}loop()}
-/* 7. Сапёр Мини */
-function gMine(a){const N=4,bombs=3;let grid=Array.from({length:N},()=>Array(N).fill(0));let opened=Array.from({length:N},()=>Array(N).fill(false));let placed=0;while(placed<bombs){const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*N);if(grid[r][c]!==-1){grid[r][c]=-1;placed++}}for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(grid[r][c]===-1)continue;let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<N&&nc>=0&&nc<N&&grid[nr][nc]===-1)n++}grid[r][c]=n}let safeLeft=N*N-bombs;const sc=document.getElementById('score');sc.textContent='Клеток: '+safeLeft;function render(){a.innerHTML='<div class="mine-grid">'+grid.map((row,r)=>row.map((v,c)=>`<div class="mine-cell ${opened[r][c]?'open':''}" data-r="${r}" data-c="${c}">${
+</script>
